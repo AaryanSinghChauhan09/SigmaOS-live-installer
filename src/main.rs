@@ -1,17 +1,17 @@
-//! SigmaOS-omarchy-installer — Omarchy-style install CLI.
+//! SigmaOS-sigmaos-installer — SigmaOS-style install CLI.
 //!
 //! Usage:
-//!   omarchy-installer status
-//!   omarchy-installer disks            (list detected disks)
-//!   omarchy-installer plan <disk> <gib> (show partition plan)
-//!   omarchy-installer run <disk> <gib> <user> [pkg...]  (full simulated install)
-//!   omarchy-installer step             (advance one step)
+//!   sigmaos-installer status
+//!   sigmaos-installer disks            (list detected disks)
+//!   sigmaos-installer plan <disk> <gib> (show partition plan)
+//!   sigmaos-installer run <disk> <gib> <user> [pkg...]  (full simulated install)
+//!   sigmaos-installer step             (advance one step)
 
-use omarchy_installer::{Disk, OmarchyInstaller};
+use sigmaos_installer::{Disk, SigmaOSInstaller};
 use std::process::exit;
 
 fn usage() -> ! {
-    eprintln!("usage: omarchy-installer <status|disks|plan|run|step> [args]");
+    eprintln!("usage: sigmaos-installer <status|disks|plan|run|step> [args]");
     exit(2);
 }
 
@@ -26,7 +26,7 @@ fn disks() -> Vec<Disk> {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() { usage(); }
-    let mut inst = OmarchyInstaller::new();
+    let mut inst = SigmaOSInstaller::new();
     let cmd = args[0].as_str();
     let rest = &args[1..];
 
@@ -75,7 +75,7 @@ fn main() {
     } })();
 
     if let Err(e) = result {
-        eprintln!("omarchy-installer: {e}");
+        eprintln!("sigmaos-installer: {e}");
         exit(1);
     }
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! SigmaOS-omarchy-installer — Omarchy-style OS installer engine.
+//! SigmaOS-sigmaos-installer — SigmaOS-style OS installer engine.
 //!
 //! Models the install flow: disk selection -> partition plan -> package
 //! manifest -> file copy -> bootloader -> config deploy -> first-boot.
@@ -73,7 +73,7 @@ impl fmt::Display for InstallError {
 }
 impl std::error::Error for InstallError {}
 
-pub struct OmarchyInstaller {
+pub struct SigmaOSInstaller {
     pub disk: Option<Disk>,
     pub root_password_set: bool,
     pub username: Option<String>,
@@ -85,7 +85,7 @@ pub struct OmarchyInstaller {
 #[derive(Debug, Clone)]
 pub struct Disk { pub name: String, pub size_gib: u32, pub model: String }
 
-impl OmarchyInstaller {
+impl SigmaOSInstaller {
     pub fn new() -> Self {
         let mut steps = BTreeMap::new();
         for s in [InstallStep::SelectDisk, InstallStep::Partition, InstallStep::Format,
@@ -104,7 +104,7 @@ impl OmarchyInstaller {
         Ok(())
     }
 
-    /// Generate the default Omarchy partition plan for the selected disk.
+    /// Generate the default SigmaOS partition plan for the selected disk.
     pub fn partition_plan(&self) -> Result<Vec<Partition>, InstallError> {
         let d = self.disk.as_ref().ok_or(InstallError::NoDisk)?;
         let mut p = vec![
@@ -159,7 +159,7 @@ impl OmarchyInstaller {
     pub fn step(&self, s: InstallStep) -> &Step { &self.steps[&s] }
 }
 
-impl Default for OmarchyInstaller {
+impl Default for SigmaOSInstaller {
     fn default() -> Self { Self::new() }
 }
 
@@ -167,15 +167,15 @@ impl Default for OmarchyInstaller {
 mod tests {
     use super::*;
 
-    fn inst() -> OmarchyInstaller {
-        let mut m = OmarchyInstaller::new();
+    fn inst() -> SigmaOSInstaller {
+        let mut m = SigmaOSInstaller::new();
         m.select_disk(Disk { name: "/dev/nvme0n1".into(), size_gib: 512, model: "Samsung".into() }).unwrap();
         m
     }
 
     #[test]
     fn disk_too_small_rejected() {
-        let mut m = OmarchyInstaller::new();
+        let mut m = SigmaOSInstaller::new();
         assert!(m.select_disk(Disk { name: "/dev/sda".into(), size_gib: 10, model: "x".into() }).is_err());
     }
 
@@ -214,7 +214,7 @@ mod tests {
 
     #[test]
     fn no_disk_blocks_plan() {
-        let m = OmarchyInstaller::new();
+        let m = SigmaOSInstaller::new();
         assert!(m.partition_plan().is_err());
     }
 }

@@ -1,10 +1,10 @@
 [package]
-name = "SigmaOS-omarchy-installer"
+name = "SigmaOS-sigmaos-installer"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS omarchy-installer component"
+description = "SigmaOS sigmaos-installer component"
 
 [lib]
-name = "omarchy_installer"
+name = "sigmaos_installer"
 path = "src/lib.rs"

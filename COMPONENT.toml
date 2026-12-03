@@ -1,5 +1,5 @@
 [component]
-name = "SigmaOS-omarchy-installer"
+name = "SigmaOS-sigmaos-installer"
 tier = 2
 stability = "beta"
 language = "rust"
@@ -12,5 +12,5 @@ depends_on = ["SigmaOS-filesystem", "SigmaOS-packages", "SigmaOS-system"]
 
 [maturity]
 status = "Implemented"
-test_evidence = "cargo test --offline: 5 lib + 1 integration pass; Omarchy-style installer (disk select, btrfs/fat32/swap partition plan, 10-step state machine, user+packages) + working CLI"
+test_evidence = "cargo test --offline: 5 lib + 1 integration pass; SigmaOS-style installer (disk select, btrfs/fat32/swap partition plan, 10-step state machine, user+packages) + working CLI"
 next_milestone = "block-device backend (real partition/format/mount)"
