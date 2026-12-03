@@ -1,6 +1,6 @@
 # SigmaOS-omarchy-installer
 
-Package installer for SigmaOS inspired by Omarchy Linux
+Package installer for SigmaOS SigmaOS-native component
 
 - **Category:** Utilities
 - **Engine:** installer

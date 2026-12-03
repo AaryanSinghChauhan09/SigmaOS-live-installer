@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-omarchy-installer — Omarchy-style OS installer engine.
 //!
 //! Models the install flow: disk selection -> partition plan -> package
