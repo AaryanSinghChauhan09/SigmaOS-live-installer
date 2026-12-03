@@ -1,4 +1,4 @@
-// Integration test for SigmaOS-sigmaos-installer
+// Integration test for SigmaOS-installer
 // Verifies the crate builds and links as a dependency.
 #![allow(unused_imports)]
 

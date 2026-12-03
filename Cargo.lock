@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "SigmaOS-omarchy-installer"
+name = "SigmaOS-live-installer"
 version = "0.1.0"

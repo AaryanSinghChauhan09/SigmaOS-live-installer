@@ -1,4 +1,4 @@
-# SigmaOS-omarchy-installer
+# SigmaOS-live-installer
 
 Package installer for SigmaOS SigmaOS-native component
 

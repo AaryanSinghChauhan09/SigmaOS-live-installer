@@ -1,5 +1,5 @@
 [component]
-name = "SigmaOS-sigmaos-installer"
+name = "SigmaOS-installer"
 tier = 2
 stability = "beta"
 language = "rust"
