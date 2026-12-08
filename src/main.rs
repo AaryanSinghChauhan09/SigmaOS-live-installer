@@ -4,7 +4,7 @@
 //!   sigmaos-installer status
 //!   sigmaos-installer disks            (list detected disks)
 //!   sigmaos-installer plan <disk> <gib> (show partition plan)
-//!   sigmaos-installer run <disk> <gib> <user> [pkg...]  (full simulated install)
+//!   sigmaos-installer run <disk> <gib> <user> [pkg...]  (dry-run wizard; no disk writes)
 //!   sigmaos-installer step             (advance one step)
 
 use sigmaos_installer::{Disk, SigmaOSInstaller};
@@ -15,24 +15,46 @@ fn usage() -> ! {
     exit(2);
 }
 
+/// Detect whole disks from sysfs: `/sys/block/<dev>/size` (512-byte
+/// sectors) and `/sys/block/<dev>/device/model`. Virtual devices
+/// (loop/ram/dm-/sr/zram) are excluded.
 fn disks() -> Vec<Disk> {
-    vec![
-        Disk {
-            name: "/dev/nvme0n1".into(),
-            size_gib: 512,
-            model: "Samsung 980 Pro".into(),
-        },
-        Disk {
-            name: "/dev/sda".into(),
-            size_gib: 1000,
-            model: "Crucial MX500".into(),
-        },
-        Disk {
-            name: "/dev/mmcblk0".into(),
-            size_gib: 64,
-            model: "SD Card".into(),
-        },
-    ]
+    let mut out = Vec::new();
+    let Ok(entries) = std::fs::read_dir("/sys/block") else {
+        return out;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name.starts_with("loop")
+            || name.starts_with("ram")
+            || name.starts_with("dm-")
+            || name.starts_with("sr")
+            || name.starts_with("zram")
+        {
+            continue;
+        }
+        let base = entry.path();
+        let Ok(size_sectors) = std::fs::read_to_string(base.join("size")) else {
+            continue;
+        };
+        let sectors: u64 = match size_sectors.trim().parse() {
+            Ok(s) => s,
+            Err(_) => continue,
+        };
+        if sectors == 0 {
+            continue;
+        }
+        let model = std::fs::read_to_string(base.join("device/model"))
+            .map(|m| m.trim().to_string())
+            .unwrap_or_else(|_| "unknown".into());
+        out.push(Disk {
+            name: format!("/dev/{name}"),
+            size_gib: (sectors.saturating_mul(512) / (1024 * 1024 * 1024)).min(u32::MAX as u64)
+                as u32,
+            model,
+        });
+    }
+    out
 }
 
 fn main() {
@@ -88,7 +110,7 @@ fn main() {
                     inst.select_disk(Disk {
                         name: "/dev/nvme0n1".into(),
                         size_gib: 512,
-                        model: "demo".into(),
+                        model: "?".into(),
                     })
                     .map_err(|e| e.to_string())?;
                 }
@@ -122,8 +144,10 @@ fn main() {
                     inst.add_package(pkg.clone());
                 }
                 inst.run_full().map_err(|e| e.to_string())?;
-                println!("install complete: {}", inst.status_line());
+                println!("install plan complete (dry-run — no disk changes made)");
+                println!("{}", inst.status_line());
                 println!("user={} packages={}", user, inst.packages.len());
+                eprintln!("note: this wizard only models the install; use sigmaos-install for a real installation");
                 Ok(())
             }
             _ => usage(),

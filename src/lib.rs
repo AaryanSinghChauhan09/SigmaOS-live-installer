@@ -233,7 +233,8 @@ impl SigmaOSInstaller {
         Ok(self.current)
     }
 
-    /// Run the full install to completion (simulated steps).
+    /// Advance the wizard through all steps. This is a planning model only —
+    /// it performs no partitioning, formatting, or file installation.
     pub fn run_full(&mut self) -> Result<(), InstallError> {
         if self.current == InstallStep::Done {
             return Err(InstallError::AlreadyDone);
