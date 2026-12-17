@@ -3,14 +3,14 @@ name = "SigmaOS-live-installer"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "System installer"
+description = "System installer and Debian-style declarative preseed planner"
 upstream = []
 
 [contract]
-provides = ["component"]
-depends_on = ["SigmaOS-filesystem", "SigmaOS-packages", "SigmaOS-system"]
+provides = ["live-installer", "preseed-planner"]
+depends_on = ["SigmaOS-filesystem", "SigmaOS-pkgs", "SigmaOS-system"]
 
 [maturity]
 status = "Implemented"
-test_evidence = "cargo test --offline: 5 lib + 1 integration pass; SigmaOS-style installer (disk select, btrfs/fat32/swap partition plan, 10-step state machine, user+packages) + working CLI"
-next_milestone = "block-device backend (real partition/format/mount)"
+test_evidence = "cargo test --offline: 7 lib + 2 CLI integration pass (preseed, partition plan, state machine)"
+next_milestone = "QEMU full-install-to-first-boot verification across UEFI and BIOS"
