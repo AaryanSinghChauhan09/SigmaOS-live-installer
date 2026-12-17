@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+#![deny(clippy::all)]
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-installer — SigmaOS-style OS installer engine.
 //!
@@ -278,11 +279,183 @@ impl SigmaOSInstaller {
     pub fn step(&self, s: InstallStep) -> &Step {
         &self.steps[&s]
     }
+    pub fn current_step(&self) -> InstallStep {
+        self.current
+    }
 }
 
 impl Default for SigmaOSInstaller {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+/// Target firmware mode for clean PC installation (UEFI or BIOS/GPT).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FirmwareMode {
+    Uefi,
+    Bios,
+}
+
+impl FirmwareMode {
+    pub fn parse(raw: &str) -> Result<Self, InstallError> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "uefi" => Ok(Self::Uefi),
+            "bios" => Ok(Self::Bios),
+            other => Err(InstallError::StepFailed(format!(
+                "invalid firmware '{other}': expected uefi or bios"
+            ))),
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Uefi => "uefi",
+            Self::Bios => "bios",
+        }
+    }
+}
+
+/// Debian-inspired declarative preseed configuration for unattended clean installs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PreseedConfig {
+    pub disk: String,
+    pub size_gib: u32,
+    pub username: String,
+    pub hostname: String,
+    pub locale: String,
+    pub timezone: String,
+    pub keyboard: String,
+    pub firmware: FirmwareMode,
+    pub encrypt_luks: bool,
+    pub packages: Vec<String>,
+}
+
+impl PreseedConfig {
+    /// Parse `key=value` preseed lines (`#` comments and blank lines ignored).
+    pub fn parse(input: &str) -> Result<Self, InstallError> {
+        let mut map = BTreeMap::new();
+        for (idx, raw) in input.lines().enumerate() {
+            let line = raw.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let (k, v) = line.split_once('=').ok_or_else(|| {
+                InstallError::StepFailed(format!("preseed line {} missing '='", idx + 1))
+            })?;
+            let key = k.trim();
+            let val = v.trim();
+            if key.is_empty() {
+                return Err(InstallError::StepFailed(format!(
+                    "preseed line {} has empty key",
+                    idx + 1
+                )));
+            }
+            map.insert(key.to_string(), val.to_string());
+        }
+
+        let disk = map
+            .get("disk")
+            .filter(|d| d.starts_with("/dev/") && !d.split('/').any(|s| s == ".."))
+            .cloned()
+            .ok_or_else(|| {
+                InstallError::StepFailed("preseed requires valid disk (/dev/...)".into())
+            })?;
+
+        let size_gib: u32 = map
+            .get("size_gib")
+            .ok_or_else(|| InstallError::StepFailed("preseed requires size_gib".into()))?
+            .parse()
+            .map_err(|_| InstallError::StepFailed("invalid size_gib integer".into()))?;
+
+        let username = map
+            .get("username")
+            .filter(|u| {
+                !u.is_empty()
+                    && u.chars().all(|c| {
+                        c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-'
+                    })
+            })
+            .cloned()
+            .ok_or_else(|| {
+                InstallError::StepFailed("preseed requires valid lowercase username".into())
+            })?;
+
+        let hostname = map
+            .get("hostname")
+            .filter(|h| !h.is_empty() && !h.contains(' '))
+            .cloned()
+            .unwrap_or_else(|| "sigmaos".into());
+        let locale = map
+            .get("locale")
+            .filter(|s| !s.is_empty())
+            .cloned()
+            .unwrap_or_else(|| "en_US.UTF-8".into());
+        let timezone = map
+            .get("timezone")
+            .filter(|s| !s.is_empty())
+            .cloned()
+            .unwrap_or_else(|| "UTC".into());
+        let keyboard = map
+            .get("keyboard")
+            .filter(|s| !s.is_empty())
+            .cloned()
+            .unwrap_or_else(|| "us".into());
+        let firmware = match map.get("firmware") {
+            Some(f) => FirmwareMode::parse(f)?,
+            None => FirmwareMode::Uefi,
+        };
+        let encrypt_luks = match map.get("encrypt_luks") {
+            Some(v) => match v.to_ascii_lowercase().as_str() {
+                "true" | "1" | "yes" => true,
+                "false" | "0" | "no" => false,
+                other => {
+                    return Err(InstallError::StepFailed(format!(
+                        "invalid encrypt_luks '{other}'"
+                    )))
+                }
+            },
+            None => false,
+        };
+        let packages = map
+            .get("packages")
+            .map(|p| {
+                p.split([',', ' '])
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_string)
+                    .collect()
+            })
+            .unwrap_or_default();
+
+        Ok(Self {
+            disk,
+            size_gib,
+            username,
+            hostname,
+            locale,
+            timezone,
+            keyboard,
+            firmware,
+            encrypt_luks,
+            packages,
+        })
+    }
+
+    /// Build and validate a `SigmaOSInstaller` dry-run plan from this preseed.
+    pub fn into_installer(&self) -> Result<SigmaOSInstaller, InstallError> {
+        let mut inst = SigmaOSInstaller::new();
+        inst.select_disk(Disk {
+            name: self.disk.clone(),
+            size_gib: self.size_gib,
+            model: "preseed".into(),
+        })?;
+        inst.set_user(self.username.clone());
+        for pkg in &self.packages {
+            inst.add_package(pkg.clone());
+        }
+        inst.run_full()?;
+        Ok(inst)
     }
 }
 
@@ -351,5 +524,33 @@ mod tests {
     fn no_disk_blocks_plan() {
         let m = SigmaOSInstaller::new();
         assert!(m.partition_plan().is_err());
+    }
+
+    #[test]
+    fn preseed_parses_and_builds_valid_plan() {
+        let raw = "\
+disk=/dev/nvme0n1
+size_gib=256
+username=aaryan
+hostname=sigma-pc
+firmware=uefi
+encrypt_luks=true
+packages=sigmaos-base,hyprland,networkmanager
+";
+        let cfg = PreseedConfig::parse(raw).expect("valid preseed");
+        assert_eq!(cfg.firmware, FirmwareMode::Uefi);
+        assert!(cfg.encrypt_luks);
+        let inst = cfg.into_installer().expect("installer plan");
+        assert_eq!(inst.current, InstallStep::Done);
+        assert_eq!(inst.packages.len(), 3);
+    }
+
+    #[test]
+    fn preseed_rejects_unsafe_disk_or_uppercase_username() {
+        let bad_disk = "disk=/etc/passwd\nsize_gib=128\nusername=aaryan\n";
+        assert!(PreseedConfig::parse(bad_disk).is_err());
+
+        let bad_user = "disk=/dev/sda\nsize_gib=128\nusername=RootUser\n";
+        assert!(PreseedConfig::parse(bad_user).is_err());
     }
 }

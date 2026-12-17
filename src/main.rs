@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+#![deny(clippy::all)]
 //! SigmaOS-installer — SigmaOS-style install CLI.
 //!
 //! Usage:
@@ -6,14 +7,20 @@
 //!   sigmaos-installer disks            (list detected disks)
 //!   sigmaos-installer plan <disk> <gib> (show partition plan)
 //!   sigmaos-installer run <disk> <gib> <user> [pkg...]  (dry-run wizard; no disk writes)
+//!   sigmaos-installer preseed [--json] <file>           (validate Debian-style preseed plan)
 //!   sigmaos-installer step             (advance one step)
 
-use sigmaos_installer::{Disk, SigmaOSInstaller};
+use sigmaos_installer::{Disk, PreseedConfig, SigmaOSInstaller};
 use std::process::exit;
 
 fn usage() -> ! {
-    eprintln!("usage: sigmaos-installer <status|disks|plan|run|step> [args]");
+    eprintln!("usage: sigmaos-installer <status|disks|plan|run|preseed|step> [args]");
     exit(2);
+}
+
+fn help() -> ! {
+    println!("usage: sigmaos-installer <status|disks|plan|run|preseed|step> [args]");
+    exit(0);
 }
 
 /// Detect whole disks from sysfs: `/sys/block/<dev>/size` (512-byte
@@ -62,6 +69,9 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
         usage();
+    }
+    if args[0] == "-h" || args[0] == "--help" {
+        help();
     }
     let mut inst = SigmaOSInstaller::new();
     let cmd = args[0].as_str();
@@ -149,6 +159,48 @@ fn main() {
                 println!("{}", inst.status_line());
                 println!("user={} packages={}", user, inst.packages.len());
                 eprintln!("note: this wizard only models the install; use sigmaos-install for a real installation");
+                Ok(())
+            }
+            "preseed" => {
+                let mut json = false;
+                let mut path: Option<&str> = None;
+                for arg in rest {
+                    if arg == "--json" {
+                        json = true;
+                    } else if path.is_none() {
+                        path = Some(arg.as_str());
+                    } else {
+                        return Err(format!("unexpected argument '{arg}'"));
+                    }
+                }
+                let p = path.ok_or_else(|| "missing preseed file path".to_string())?;
+                let raw =
+                    std::fs::read_to_string(p).map_err(|e| format!("cannot read '{p}': {e}"))?;
+                let cfg = PreseedConfig::parse(&raw).map_err(|e| e.to_string())?;
+                let inst = cfg.into_installer().map_err(|e| e.to_string())?;
+                if json {
+                    println!(
+                        "{{\"disk\":\"{}\",\"size_gib\":{},\"username\":\"{}\",\"hostname\":\"{}\",\"firmware\":\"{}\",\"encrypt_luks\":{},\"packages\":{},\"status\":\"{}\"}}",
+                        cfg.disk,
+                        cfg.size_gib,
+                        cfg.username,
+                        cfg.hostname,
+                        cfg.firmware.label(),
+                        cfg.encrypt_luks,
+                        inst.packages.len(),
+                        inst.current_step().label()
+                    );
+                } else {
+                    println!(
+                        "preseed valid: disk={} size={}GiB user={} firmware={} luks={} packages={}",
+                        cfg.disk,
+                        cfg.size_gib,
+                        cfg.username,
+                        cfg.firmware.label(),
+                        cfg.encrypt_luks,
+                        inst.packages.len()
+                    );
+                }
                 Ok(())
             }
             _ => usage(),
