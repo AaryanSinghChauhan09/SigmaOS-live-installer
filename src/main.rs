@@ -65,6 +65,19 @@ fn disks() -> Vec<Disk> {
     out
 }
 
+fn resolve_disk(name: &str, size_gib: u32) -> Disk {
+    let model = disks()
+        .into_iter()
+        .find(|d| d.name == name)
+        .map(|d| d.model)
+        .unwrap_or_else(|| "?".into());
+    Disk {
+        name: name.into(),
+        size_gib,
+        model,
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
@@ -95,14 +108,7 @@ fn main() {
                     .get(1)
                     .and_then(|s| s.parse().ok())
                     .unwrap_or_else(|| usage());
-                let disk = disks()
-                    .into_iter()
-                    .find(|d| d.name == name)
-                    .unwrap_or_else(|| Disk {
-                        name: name.into(),
-                        size_gib: gib,
-                        model: "?".into(),
-                    });
+                let disk = resolve_disk(name, gib);
                 inst.select_disk(disk).map_err(|e| e.to_string())?;
                 for p in inst.partition_plan().map_err(|e| e.to_string())? {
                     println!(
@@ -141,14 +147,7 @@ fn main() {
                     .and_then(|s| s.parse().ok())
                     .unwrap_or_else(|| usage());
                 let user = rest.get(2).map(|s| s.as_str()).unwrap_or("user");
-                let disk = disks()
-                    .into_iter()
-                    .find(|d| d.name == name)
-                    .unwrap_or_else(|| Disk {
-                        name: name.into(),
-                        size_gib: gib,
-                        model: "?".into(),
-                    });
+                let disk = resolve_disk(name, gib);
                 inst.select_disk(disk).map_err(|e| e.to_string())?;
                 inst.set_user(user);
                 for pkg in &rest[3.min(rest.len())..] {
