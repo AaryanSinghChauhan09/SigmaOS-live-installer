@@ -1,6 +1,6 @@
 ---
 name: sigmaos-live-installer-maintenance
-description: Maintain SigmaOS-live-installer (system): System installer and Debian-style declarative preseed planner
+description: "Maintain SigmaOS-live-installer (system): System installer and Debian-style declarative preseed planner"
 ---
 
 # SigmaOS-live-installer Maintenance & Parity Skill
