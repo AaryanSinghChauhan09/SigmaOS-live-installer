@@ -7,11 +7,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-live-installer
-- **Description:** System installer
-- **Implementation:** Rust crate — 2 source file(s), ~517 LOC
+- **Description:** System installer and Debian-style declarative preseed planner
+- **Implementation:** Rust crate — 2 source file(s), ~769 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 3
-- **Last commit:** docs: add STATUS.md with status, connections, AI rules, and roadmap (2026-12-08)
+- **Last commit:** docs: add Debian-edition readiness gates to STATUS (2026-12-20)
 - **Working tree:** clean
 
 ## Connection status
@@ -20,8 +20,8 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Unpushed commits:** 0
 - **Registry:** declared in COMPONENTS.toml
 - **Interconnect:** `tools-sigmaos.sh` present
-- **Provides:** component
-- **Depends on:** SigmaOS-filesystem, SigmaOS-packages, SigmaOS-system
+- **Provides:** live-installer, preseed-planner
+- **Depends on:** SigmaOS-filesystem, SigmaOS-pkgs, SigmaOS-system
 
 ## AI agent rules for future development
 
@@ -43,3 +43,7 @@ Fleet-wide rules (apply to every change in this repo):
 - Never commit secrets/keys/tokens — env vars or a secret manager only.
 - Component docs live in the GitHub Wiki; this file is generated status,
   not prose documentation.
+- SigmaOS ships Arch-derived and Debian-derived (trixie) tracks. For
+  Debian-edition work follow the readiness gates in `STATUS.md`
+  (§4.1/§4.1a): d-i preseed parity, `--dry-run`-first destructive ops,
+  lintian/piuparts gates, signed `InRelease`, snapshot pinning.
