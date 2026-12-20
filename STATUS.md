@@ -59,6 +59,24 @@ Architectural and reliability patterns inspired by mature open-source components
 - [ ] Resolve or implement the 1 unresolved `depends_on` sibling reference(s) and verify via `./tools-sigmaos.sh check`.
 - [ ] Deliver declared next milestone: block-device backend (real partition/format/mount).
 
+### 4.1a Debian-Edition Readiness (Debian/Mint-inspired gates)
+
+The Debian-edition install path runs through `SigmaOS-ISO`'s live-build
+profile + d-i preseed (`config/includes.installer/preseed.cfg`), validated by
+`debian-installer-e2e` QEMU job. This component's role on that path:
+
+- [ ] Mirror the preseed schema: every d-i question answered in
+      `preseed.cfg` must have a corresponding field in the installer state
+      machine (disk selection, partitioning, user, locale, packages).
+- [ ] Support unattended install parity: `--preseed`-equivalent batch mode
+      with `--dry-run` default, matching d-i `auto=true` behaviour.
+- [ ] Automatic UEFI+BIOS boot detection and LUKS2 full-disk encryption
+      option (Debian installer parity).
+- [ ] Guided vs. manual partitioning modes; refuse destructive ops without
+      explicit confirmation (Debian `debian-installer` safety model).
+- [ ] First-boot handoff: after install, verify `sigmaos-debian-extras`
+      overlay service and `sigmaos-live-credentials` activate correctly.
+
 ### 4.2 Architecture & Feature Roadmap (Package Management, Build Systems & ISO/Installer)
 
 1. Implement atomic, lockfile-guarded transactions with pre/post-transaction hooks and rollback snapshots (pacman/Nix pattern).
