@@ -82,3 +82,16 @@ profile + d-i preseed (`config/includes.installer/preseed.cfg`), validated by
 1. Implement atomic, lockfile-guarded transactions with pre/post-transaction hooks and rollback snapshots (pacman/Nix pattern).
 2. Enforce cryptographic signature + SHA-256/BLAKE3 manifest verification across all build and install pipelines.
 3. Wire reproducible chroot/container builds and QEMU boot/install smoke tests into CI.
+
+<!-- sigmaos-whats-next:begin -->
+
+## What's next
+
+- **Declared maturity:** `Implemented`
+- **Next milestone:** QEMU full-install-to-first-boot verification across UEFI and BIOS
+- **Test evidence:** cargo test --offline: 7 lib + 2 CLI integration pass (preseed, partition plan, state machine)
+- Declared next milestone: QEMU full-install-to-first-boot verification across UEFI and BIOS
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
+<!-- sigmaos-whats-next:end -->
