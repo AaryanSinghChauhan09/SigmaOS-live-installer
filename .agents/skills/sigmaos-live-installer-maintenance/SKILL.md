@@ -25,12 +25,12 @@ Use this skill whenever modifying `SigmaOS-live-installer` code, tests, manifest
 
 ## 2. Current Status
 
-- **Working State:** Not recorded
-- **Maturity:** Not recorded
-- **Test Evidence:** Not recorded
-- **Next Milestone:** Not recorded
-- **CI Workflows:** Not recorded
-- **Git State:** Not recorded
+- **Working State:** Implemented & Tested
+- **Maturity:** Implemented
+- **Test Evidence:** cargo test --offline: 5 lib + 1 integration pass; SigmaOS-style installer (disk select, btrfs/fat32/swap partition plan, 10-step state machine, user+packages) + working CLI
+- **Next Milestone:** block-device backend (real partition/format/mount)
+- **CI Workflows:** ci.yml, component-ci.yml, test.yml
+- **Git State:** `main` @ 446e834; clean, pushed
 
 ## 3. Rules & Guidelines
 
