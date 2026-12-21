@@ -71,7 +71,7 @@ and the state machine.
 
 ## See Also
 
-- [SigmaOS-installer](https://github.com/AaryanSinghChauhan09/SigmaOS-installer)
+- [SigmaOS-installer](https://github.com/AaryanSinghChauhan09/SigmaOS-live-installer)
 - [SigmaOS-installer-config](https://github.com/AaryanSinghChauhan09/SigmaOS-installer-config)
 - [SigmaOS-ISO](https://github.com/AaryanSinghChauhan09/SigmaOS-ISO) — both install paths + e2e
 - [SigmaOS-filesystem](https://github.com/AaryanSinghChauhan09/SigmaOS-filesystem)
