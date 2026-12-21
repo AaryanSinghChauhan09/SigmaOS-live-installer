@@ -65,7 +65,7 @@ and the state machine.
 - **Arch track:** `sigmaos-install` in `SigmaOS-ISO` performs the real
   installation (dry-run default, `--destructive` + `--confirm-disk`
   guards).
-- **Debian track:** `iso/debian-live/config/includes.installer/preseed.cfg`
+- **Debian track:** `SigmaOS-ISO/iso/debian-live/config/includes.installer/preseed.cfg`
   in `SigmaOS-ISO` drives the Debian installer; this component's preseed
   schema is the SigmaOS-side model for that format.
 
