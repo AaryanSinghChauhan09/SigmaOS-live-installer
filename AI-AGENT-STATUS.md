@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-live-installer
 - **Description:** System installer and Debian-style declarative preseed planner
-- **Implementation:** Rust crate — 2 source file(s), ~769 LOC
+- **Implementation:** Rust — 3 source file(s), ~836 LOC + 1 shell script(s), ~77 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 3
-- **Last commit:** docs: fix broken See-Also links to nonexistent repos (2026-12-21)
+- **Last commit:** docs(skill): fill maintenance status from STATUS.md + README touch-ups (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
