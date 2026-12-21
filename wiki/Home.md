@@ -4,7 +4,7 @@ System installer
 
 ## Overview
 
-`SigmaOS-live-installer` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-live-installer` — System installer and Debian-style declarative preseed planner. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
