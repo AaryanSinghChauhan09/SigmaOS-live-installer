@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** System installer
+- **Description:** System installer and Debian-style declarative preseed planner
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-live-installer` · Version `0.1.0` · Kind `installer` · Category `Utilities`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
