@@ -4,7 +4,7 @@ System installer and Debian-style declarative preseed planner
 
 ## Component contract
 
-- **Provides:** live-installer, preseed-planner
+- **Provides:** `live-installer`, `preseed-planner`
 - **Depends on:** SigmaOS-filesystem, SigmaOS-pkgs, SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
