@@ -3,7 +3,7 @@ name = "SigmaOS-live-installer"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS live-installer component"
+description = "System installer and Debian-style declarative preseed planner"
 
 [lib]
 name = "sigmaos_installer"
