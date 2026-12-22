@@ -71,9 +71,9 @@ and the state machine.
 
 ## See Also
 
-- [SigmaOS-installer](https://github.com/AaryanSinghChauhan09/SigmaOS-live-installer)
+- [SigmaOS-live-installer](https://github.com/AaryanSinghChauhan09/SigmaOS-live-installer) — System installer and Debian-style declarative preseed planner
 - [SigmaOS-installer-config](https://github.com/AaryanSinghChauhan09/SigmaOS-installer-config)
 - [SigmaOS-ISO](https://github.com/AaryanSinghChauhan09/SigmaOS-ISO) — both install paths + e2e
-- [SigmaOS-filesystem](https://github.com/AaryanSinghChauhan09/SigmaOS-filesystem)
-- [SigmaOS-pkgs](https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs)
-- [SigmaOS-system](https://github.com/AaryanSinghChauhan09/SigmaOS-system)
+- [SigmaOS-filesystem](https://github.com/AaryanSinghChauhan09/SigmaOS-filesystem) — Filesystem metadata journal — append-only WAL with CRC-32 records, commit/abort transactions, crash-recovery replay, and persistent store. Complements SigmaOS-vfs (mount tables/path resolution) with the durability layer.
+- [SigmaOS-pkgs](https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs) — Package build recipes (`pkgbuilds/`) and Debian `trixie-sigmaos` `.deb` overlay metadata (`debian/`) for SigmaOS (`GPL-3.0-or-later`)
+- [SigmaOS-system](https://github.com/AaryanSinghChauhan09/SigmaOS-system) — Base system orchestration, process supervision, and resource management
