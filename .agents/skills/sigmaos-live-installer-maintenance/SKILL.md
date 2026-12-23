@@ -20,8 +20,8 @@ Use this skill whenever modifying `SigmaOS-live-installer` code, tests, manifest
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Tier 2 |
-| **Provides** | "component" |
-| **Depends on** | "SigmaOS-filesystem", "SigmaOS-packages", "SigmaOS-system" |
+| **Provides** | "live-installer", "preseed-planner" |
+| **Depends on** | "SigmaOS-filesystem", "SigmaOS-pkgs", "SigmaOS-system" |
 
 ## 2. Current Status
 
