@@ -69,6 +69,12 @@ and the state machine.
   in `SigmaOS-ISO` drives the Debian installer; this component's preseed
   schema is the SigmaOS-side model for that format.
 
+## What's next
+
+- Declared next milestone: QEMU full-install-to-first-boot verification across UEFI and BIOS
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## See Also
 
 - [SigmaOS-live-installer](https://github.com/AaryanSinghChauhan09/SigmaOS-live-installer) — System installer and Debian-style declarative preseed planner
